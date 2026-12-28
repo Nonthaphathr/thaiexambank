@@ -526,8 +526,19 @@ input[type=checkbox]{width:auto;accent-color:var(--or)}
 <!-- guide / copy text -->
 <div class="ovl" id="mTxt"><div class="sheet">
   <div class="row between"><h2 style="margin:0" id="mtTitle">📋 ข้อความ</h2><button class="btn gho xs" data-close>✕</button></div>
+  <button class="btn gho xs hide" id="mtGd" style="margin-top:8px">✏️ เติม/แก้คำอธิบายหัวข้อ</button>
   <textarea id="mtText" class="ptxt" style="margin-top:10px"></textarea>
   <div class="row" style="margin-top:10px"><button class="btn pri grow" id="mtCopy">📋 คัดลอก</button><a class="btn okb" id="mtLine" target="_blank" rel="noopener">💬 ส่งทาง LINE</a></div>
+</div></div>
+
+<!-- topic descriptions -->
+<div class="ovl" id="mGd"><div class="sheet">
+  <div class="row between"><h2 style="margin:0">✏️ คำอธิบายหัวข้อ</h2><button class="btn gho xs" data-close>✕</button></div>
+  <p class="muted sm">พิมพ์เองในช่องของแต่ละหัวข้อ หรือคัดลอกคำสั่งไปให้ AI แล้ววางคำตอบกลับมา</p>
+  <button class="btn gho xs" id="gdAsk">📋 คัดลอกคำสั่งให้ AI</button>
+  <div class="field" style="margin-top:8px"><label>วางคำตอบจาก AI ที่นี่</label><textarea id="gdPaste" rows="3" placeholder='#แนวข้อสอบ,ชื่อหัวข้อ,"คำอธิบาย"'></textarea></div>
+  <div id="gdList"></div>
+  <button class="btn pri" id="gdSave" style="width:100%">💾 บันทึกคำอธิบาย</button>
 </div></div>
 
 <!-- share link -->
@@ -738,7 +749,7 @@ const pct = (a,b) => b ? Math.round(a*1000/b)/10 : 0;
 const thNum = ['ก','ข','ค','ง'];
 function showView(id){ ['vLoad','vLogin','vBank','vBuild','vExams','vAna','vSet','vStu'].forEach(v=>$('#'+v).classList.toggle('hide',v!==id));
   $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===id)); window.scrollTo({top:0}); }
-function textModal(title, text){ $('#mtTitle').textContent=title; $('#mtText').value=text;
+function textModal(title, text){ $('#mtGd').classList.add('hide'); $('#mtTitle').textContent=title; $('#mtText').value=text;
   $('#mtLine').href='https://line.me/R/share?text='+encodeURIComponent(text); openM('mTxt'); }
 $('#mtCopy').onclick=()=>copyText($('#mtText').value);
 $('#mtText').oninput=()=>$('#mtLine').href='https://line.me/R/share?text='+encodeURIComponent($('#mtText').value);
@@ -1140,13 +1151,55 @@ ${Object.entries(tp).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`   ✅ ${k} (${v} ข�
 ${link?`\n🔗 ลิงก์ทำข้อสอบ\n${link}\n`:''}
 ครูนนทพัทธ์ หิรัญเรือง`;
 }
-/* แจ้งแนวข้อสอบจากข้อในคลัง: ถ้าเป็นชุดเดียว ใส่ชื่อแบบทดสอบเป็นหัวเรื่อง */
+/* แจ้งแนวข้อสอบ + เติมคำอธิบายหัวข้อ (ใช้ได้กับชุดเดิมที่ไม่มีคำอธิบาย) */
+let GD=null;
+function showGuide(ctx,title='📋 แจ้งแนวข้อสอบ'){ GD={...ctx,title}; textModal(title,guideText(ctx.args)); $('#mtGd').classList.remove('hide'); }
 function bankGuide(L){
   if(!L.length) return toast('ไม่มีข้อสอบ');
   const one=a=>{ const u=uniq(a); return u.length===1?u[0]:''; };
-  textModal('📋 แจ้งแนวข้อสอบ',guideText({title:one(L.map(b=>b.set||'')), term:one(L.map(b=>b.term)),
-    subj:uniq(L.map(b=>b.code)).map(c=>(c+' '+subjName(c)).trim()).join(', '), items:L}));
+  showGuide({bank:L, args:{title:one(L.map(b=>b.set||'')), term:one(L.map(b=>b.term)),
+    subj:uniq(L.map(b=>b.code)).map(c=>(c+' '+subjName(c)).trim()).join(', '), items:L}});
 }
+/* ข้อสอบที่มอบหมายแล้ว: ถ้าไม่มีคำอธิบายของตัวเอง ดึงจากคลังรหัสวิชาเดียวกัน */
+function examGuide(x){
+  const have=new Set((x.guides||[]).map(g=>g.t));
+  const fb=BANK.filter(b=>b.guide&&!have.has(b.topic)&&String(x.subj||'').includes(b.code)).map(b=>({t:b.topic,d:b.guide}));
+  showGuide({exam:x, args:{title:x.title,subj:x.subj,term:x.term,timeMin:x.timeMin,note:x.note,
+    items:x.qs.map(q=>({topic:q.tp,type:q.t})),guides:[...(x.guides||[]),...fb],link:baseUrl()+'?e='+x.id}},'📋 แจ้งแนวข้อสอบ (ส่ง LINE)');
+}
+const gdTopics = () => uniq(GD.args.items.map(i=>i.topic));
+$('#mtGd').onclick=()=>{
+  const cur={}; [...(GD.args.guides||[]),...GD.args.items.map(i=>({t:i.topic,d:i.guide}))].forEach(g=>{ if(g.d&&!cur[g.t]) cur[g.t]=g.d; });
+  $('#gdPaste').value='';
+  $('#gdList').innerHTML=gdTopics().map(t=>`<div class="field"><label>${esc(t)}</label><textarea rows="2" data-gt="${esc(t)}">${esc(cur[t]||'')}</textarea></div>`).join('');
+  closeM('mTxt'); openM('mGd');
+};
+$('#gdAsk').onclick=()=>copyText(`เขียนคำอธิบายแนวข้อสอบสำหรับแจ้งนักเรียน วิชา ${GD.args.subj||'ภาษาไทย'} หัวข้อต่อไปนี้
+${gdTopics().map(t=>'- '+t).join('\n')}
+
+ตอบใน code block เดียว หัวข้อละ 1 บรรทัด รูปแบบ:
+#แนวข้อสอบ,ชื่อหัวข้อ,"คำอธิบาย 1–2 ประโยค"
+- ชื่อหัวข้อคัดลอกให้ตรงทุกตัวอักษร
+- ขยายจากหัวข้อว่าจะวัดความรู้หรือทักษะด้านใด ควรทบทวนอะไร ใช้ภาษาที่นักเรียนเข้าใจง่าย
+- ห้ามแต่งคำถาม ตัวเลือก เฉลย หรือยกตัวอย่างคำ ข้อความ บทประพันธ์ และห้ามสรุปหลักการจนตอบข้อสอบได้`);
+$('#gdPaste').oninput=()=>{
+  let t=$('#gdPaste').value; const m=t.match(/```(?:csv)?\s*([\s\S]*?)```/); if(m) t=m[1];
+  const {guides}=csvToItems(t,'');
+  $$('#gdList [data-gt]').forEach(e=>{ if(guides[e.dataset.gt]) e.value=guides[e.dataset.gt]; });
+};
+$('#gdSave').onclick=async()=>{
+  const d={}; $$('#gdList [data-gt]').forEach(e=>d[e.dataset.gt]=e.value.trim());
+  const btn=$('#gdSave'); btn.disabled=true;
+  try{
+    if(GD.exam){ const guides=Object.entries(d).filter(([,v])=>v).map(([t,v])=>({t,d:v}));
+      await updateDoc(doc(db,'exams',GD.exam.id),{guides}); GD.exam.guides=guides; closeM('mGd'); examGuide(GD.exam); }
+    else { const L=GD.bank.filter(b=>(b.guide||'')!==d[b.topic]);
+      for(let i=0;i<L.length;i+=400){ const bt=writeBatch(db); L.slice(i,i+400).forEach(b=>bt.update(doc(db,'bank',b.id),{guide:d[b.topic]})); await bt.commit(); }
+      L.forEach(b=>b.guide=d[b.topic]); closeM('mGd'); bankGuide(GD.bank); }
+    toast('บันทึกคำอธิบายแล้ว ✅');
+  }catch(e){ console.error(e); toast('บันทึกไม่สำเร็จ: '+e.code); }
+  btn.disabled=false;
+};
 $('#bGuideBank').onclick=()=>{ const F=filtered(), P=F.filter(b=>SEL.has(b.id)); bankGuide(P.length?P:F); };
 $('#bToBuild').onclick=()=>{ if(!SEL.size) return toast('เลือกข้อสอบในตารางก่อน'); showView('vBuild'); FROM_SEL=true; PREV=null; renderBuild(); };
 
@@ -1234,7 +1287,7 @@ async function loadExams(){
   $$('[data-lv]').forEach(b=>b.onclick=()=>openLive(b.dataset.lv));
   $$('[data-pp]').forEach(b=>b.onclick=()=>openPaper(b.dataset.pp));
   $$('[data-lk]').forEach(b=>b.onclick=()=>showLink(b.dataset.lk));
-  $$('[data-gd]').forEach(b=>b.onclick=()=>{ const x=X(b.dataset.gd); textModal('📋 แจ้งแนวข้อสอบ (ส่ง LINE)',guideText({title:x.title,subj:x.subj,term:x.term,timeMin:x.timeMin,note:x.note,items:x.qs.map(q=>({topic:q.tp,type:q.t})),guides:x.guides,link:baseUrl()+'?e='+x.id})); });
+  $$('[data-gd]').forEach(b=>b.onclick=()=>examGuide(X(b.dataset.gd)));
   $$('[data-an]').forEach(b=>b.onclick=()=>{ showView('vAna'); anaInit(b.dataset.an); });
   $$('[data-op]').forEach(b=>b.onclick=async()=>{ const x=X(b.dataset.op); await updateDoc(doc(db,'exams',x.id),{open:!x.open}); loadExams(); });
   $$('[data-ss]').forEach(b=>b.onclick=async()=>{ const x=X(b.dataset.ss); await updateDoc(doc(db,'exams',x.id),{showScore:!x.showScore}); loadExams(); });
