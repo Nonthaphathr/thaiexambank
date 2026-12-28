@@ -809,7 +809,7 @@ let BANK=[], EXAMS=[], SEL=new Set();
 async function enterTeacher(){
   $('#nav').classList.remove('hide');
   $$('#nav button').forEach(b=>b.onclick=()=>{ showView(b.dataset.v); if(b.dataset.v==='vBuild') renderBuild(); if(b.dataset.v==='vExams') loadExams(); if(b.dataset.v==='vAna') anaInit(); if(b.dataset.v==='vSet') xpInit(); });
-  showView('vBank'); await loadBank();
+  showView('vBank'); await loadBank(); takeHandoff();
 }
 async function loadBank(){
   try{ const s=await getDocs(collection(db,'bank')); BANK=s.docs.map(d=>({id:d.id,...d.data()})); }
@@ -986,6 +986,13 @@ $('#rFile').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if
 
 /* master prompt */
 $('#bPrompt').onclick=()=>{ if(!$('#pSubj').value&&$('#fCode').value) $('#pSubj').value=$('#fCode').value+' '+subjName($('#fCode').value); openM('mPr'); };
+/* รับเนื้อหาที่ส่งมาจากระบบบันทึกการสอน (โดเมนเดียวกัน ใช้ localStorage) */
+function takeHandoff(){
+  let h=null; try{ h=JSON.parse(localStorage.getItem('krunon_mp_handoff')||'null'); localStorage.removeItem('krunon_mp_handoff'); }catch(e){}
+  if(!h||!h.topic||Date.now()-h.ts>36e5) return;
+  $('#pTopic').value=h.topic; $('#pAud').value=h.aud||''; $('#pSubj').value=h.subj||''; $('#pRes').classList.add('hide');
+  openM('mPr'); toast('เติมเนื้อหาจากบันทึกการสอนแล้ว ✅');
+}
 function buildPrompt(){
   const topic=$('#pTopic').value.trim(), aud=$('#pAud').value.trim()||'นักเรียนระดับมัธยมศึกษา', subj=$('#pSubj').value.trim()||'ภาษาไทย';
   const n=Math.max(1,parseInt($('#pCnt').value)||20), type=$('#pType').value, lv=$('#pLv').value;
