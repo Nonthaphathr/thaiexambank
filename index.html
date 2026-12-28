@@ -268,6 +268,7 @@ input[type=checkbox]{width:auto;accent-color:var(--or)}
       <div class="grow field" style="margin:0"><select id="fTerm"></select></div>
       <div class="grow field" style="margin:0"><select id="fCode"></select></div>
       <div class="grow field" style="margin:0"><select id="fTopic"></select></div>
+      <div class="grow field" style="margin:0"><select id="fCat"></select></div>
       <div class="grow field" style="margin:0;flex:2"><input id="fQ" placeholder="🔎 ค้นหาคำถาม..."></div>
     </div>
     <div class="row between" style="margin:12px 0 8px">
@@ -292,6 +293,7 @@ input[type=checkbox]{width:auto;accent-color:var(--or)}
   <div class="grid g2">
     <div class="card">
       <h2>🎲 สร้างข้อสอบจากคลัง</h2>
+      <div class="field"><label>ประเภทแบบทดสอบ</label><select id="xCat" class="catsel"></select></div>
       <div class="field"><label>ชื่อชุดข้อสอบ</label><input id="xTitle" placeholder="เช่น สอบกลางภาค ท31101 ภาษาไทย 1"></div>
       <div class="box r hide" id="xSelBox"><b>✅ ใช้ข้อที่ติ๊กเลือกไว้ในคลัง <span id="xSelN"></span> ข้อ</b> <button class="btn gho xs" id="xSelClear">ยกเลิก ใช้ชุดข้อสอบแทน</button></div>
       <div id="xSetWrap">
@@ -329,7 +331,7 @@ input[type=checkbox]{width:auto;accent-color:var(--or)}
 
 <!-- ================= EXAMS ================= -->
 <section id="vExams" class="hide">
-  <div class="card"><div class="row between"><h2 style="margin:0">📝 ข้อสอบที่มอบหมาย</h2><button class="btn gho" id="eReload">↻ โหลดใหม่</button></div></div>
+  <div class="card"><div class="row between"><h2 style="margin:0">📝 ข้อสอบที่มอบหมาย</h2><div class="row"><select id="eCat" style="width:auto"></select><button class="btn gho" id="eReload">↻ โหลดใหม่</button></div></div></div>
   <div id="examList"></div>
   <p class="muted center hide" id="examEmpty">ยังไม่มีข้อสอบที่มอบหมาย — ไปที่แท็บ “สร้างข้อสอบ”</p>
 </section>
@@ -466,6 +468,7 @@ input[type=checkbox]{width:auto;accent-color:var(--or)}
 <div class="ovl" id="mSet"><div class="sheet sm">
   <div class="row between"><h2 style="margin:0">✏️ แก้ไขชุดข้อสอบ</h2><button class="btn gho xs" data-close>✕</button></div>
   <p class="muted sm" id="esInfo"></p>
+  <div class="field"><label>ประเภทแบบทดสอบ</label><select id="esCat" class="catsel"></select></div>
   <div class="field"><label>ชื่อชุดข้อสอบ *</label><input id="esSet"></div>
   <div class="field"><label>ภาคเรียน *</label><input id="esTerm" placeholder="1/2569"></div>
   <div class="field"><label>รหัสวิชา *</label><input id="esCode" placeholder="ท31101"></div>
@@ -483,7 +486,8 @@ input[type=checkbox]{width:auto;accent-color:var(--or)}
     <div class="grow field"><label>ชื่อวิชา</label><input id="iSubj" placeholder="ภาษาไทย 1"></div>
   </div>
   <div class="row">
-    <div class="grow field"><label>ชื่อชุดข้อสอบ *</label><input id="iSet" placeholder="เช่น สอบกลางภาค ชุดที่ 1"></div>
+    <div class="grow field"><label>ประเภทแบบทดสอบ</label><select id="iCat" class="catsel"></select></div>
+    <div class="grow field" style="flex:2"><label>ชื่อชุดข้อสอบ *</label><input id="iSet" placeholder="เช่น สอบกลางภาค ชุดที่ 1"></div>
     <div class="grow field"><label>หัวข้อเริ่มต้น (ถ้าไฟล์ไม่มีคอลัมน์หัวข้อ)</label><input id="iTopic" placeholder="เช่น หลักภาษา"></div>
   </div>
   <div class="drop" id="iDrop">📂 คลิกเพื่อเลือกไฟล์ .csv หรือ ลากไฟล์มาวาง<input type="file" id="iFile" accept=".csv,text/csv" class="hide"></div>
@@ -495,14 +499,16 @@ input[type=checkbox]{width:auto;accent-color:var(--or)}
 <!-- master prompt -->
 <div class="ovl" id="mPr"><div class="sheet">
   <div class="row between"><h2 style="margin:0">🤖 Master Prompt สร้างข้อสอบด้วย AI</h2><button class="btn gho xs" data-close>✕</button></div>
-  <div class="field" style="margin-top:10px"><label>เนื้อหา / หัวข้อ / ตัวชี้วัด</label><textarea id="pTopic" placeholder="เช่น การอ่านจับใจความสำคัญ, ชนิดของคำ, ฉันทลักษณ์กลอนสุภาพ (ท 4.1 ม.4-6/1)"></textarea></div>
+  <div class="row" style="margin-top:10px"><div class="grow field" style="flex:2;min-width:240px"><label>ประเภทแบบทดสอบ</label><select id="pCat" class="catsel"></select></div><div class="grow field"><label>ภาคเรียน</label><input id="pTerm" placeholder="1/2569"></div></div>
+  <div class="field"><label>ชื่อแบบทดสอบ (เติมตามประเภท แก้ไขได้)</label><input id="pName"></div>
+  <div class="field"><label>เนื้อหา / หัวข้อ / ตัวชี้วัด</label><textarea id="pTopic" placeholder="เช่น การอ่านจับใจความสำคัญ, ชนิดของคำ, ฉันทลักษณ์กลอนสุภาพ (ท 4.1 ม.4-6/1)"></textarea></div>
   <div class="row">
     <div class="grow field"><label>ระดับชั้น / กลุ่มเป้าหมาย</label><input id="pAud" placeholder="นักเรียนชั้น ม.4"></div>
     <div class="grow field"><label>รหัสวิชา / ชื่อวิชา</label><input id="pSubj" placeholder="ท31101 ภาษาไทย 1"></div>
   </div>
   <div class="row">
     <div class="grow field"><label>จำนวนข้อ</label><input type="number" id="pCnt" value="20"></div>
-    <div class="grow field"><label>ประเภท</label><select id="pType"><option value="mix">ผสม 4 ตัวเลือก + ถูก/ผิด</option><option value="mc" selected>4 ตัวเลือกอย่างเดียว</option><option value="tf">ถูก/ผิดอย่างเดียว</option></select></div>
+    <div class="grow field"><label>ประเภทข้อสอบ</label><select id="pType"><option value="mix">ผสม 4 ตัวเลือก + ถูก/ผิด</option><option value="mc" selected>4 ตัวเลือกอย่างเดียว</option><option value="tf">ถูก/ผิดอย่างเดียว</option></select></div>
     <div class="grow field"><label>ระดับการคิด</label><select id="pLv"><option value="ผสมทุกระดับ จำ–เข้าใจ–ประยุกต์ใช้–วิเคราะห์">ผสม (Bloom)</option><option value="เน้นจำและเข้าใจ">จำ/เข้าใจ</option><option value="เน้นประยุกต์ใช้และวิเคราะห์">ประยุกต์/วิเคราะห์</option><option value="เน้นประเมินค่าและสร้างสรรค์">ประเมิน/สร้างสรรค์</option></select></div>
   </div>
   <label class="chk"><input type="checkbox" id="pOnet"> อิงแนวข้อสอบ O-NET / ข้อสอบกลาง</label>
@@ -738,6 +744,35 @@ $('#mtText').oninput=()=>$('#mtLine').href='https://line.me/R/share?text='+encod
 const baseUrl = () => location.origin + location.pathname;
 const fmtDate = ts => { try{ const d=ts?.toDate?ts.toDate():new Date(ts); return d.toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}); }catch(e){ return '-'; } };
 
+/* ---------- ประเภทแบบทดสอบ + template ชื่อ ---------- */
+const CATS=['กลางภาค','ปลายภาค','ก่อนเรียน','หลังเรียน','เก็บคะแนนระหว่างเรียน','ท้ายหน่วยการเรียนรู้','ฝึกทบทวน'];
+const NOCAT='ไม่ระบุประเภท';
+const catLabel = c => c && c!==NOCAT ? 'แบบทดสอบ'+c : NOCAT;
+/* ข้อมูลเก่าที่ยังไม่มีประเภท: เดาจากชื่อชุด */
+const catOf = x => x.cat || CATS.find(c=>String(x.set??x.title??'').includes(c)) || NOCAT;
+const catRank = c => { const i=CATS.indexOf(c); return i<0?99:i; };
+const examName = (cat,subj,term) => cat ? [catLabel(cat), String(subj||'').trim(), term?'ภาคเรียนที่ '+term:''].filter(Boolean).join(' ') : '';
+function nowTerm(){ const d=new Date(), m=d.getMonth()+1, y=d.getFullYear()+543; return m>=5&&m<=10 ? '1/'+y : '2/'+(m<5?y-1:y); }
+$$('.catsel').forEach(e=>e.innerHTML='<option value="">— เลือกประเภท —</option>'+CATS.map(c=>`<option value="${c}">แบบทดสอบ${c}</option>`).join(''));
+/* เติมชื่อตาม template เมื่อเปลี่ยนประเภท/วิชา/ภาค — ไม่ทับชื่อที่ครูพิมพ์เอง */
+function bindName(catId,nameId,subjOf,termId){
+  const el=$(nameId); const run=()=>{ if(el.value && el.value!==el.dataset.auto) return; el.value=el.dataset.auto=examName($(catId).value,subjOf(),$(termId).value.trim()); };
+  [catId,termId].forEach(i=>$(i).addEventListener('input',run)); return run;
+}
+const pName=bindName('#pCat','#pName',()=>$('#pSubj').value,'#pTerm');
+const iName=bindName('#iCat','#iSet',()=>($('#iCode').value+' '+$('#iSubj').value).trim(),'#iTerm');
+const xName=bindName('#xCat','#xTitle',()=>$('#xSubj').value,'#xTerm');
+$('#pSubj').addEventListener('input',pName); $('#xSubj').addEventListener('input',xName);
+['#iCode','#iSubj'].forEach(i=>$(i).addEventListener('input',iName));
+
+/* ข้อมูลชุดจาก Master Prompt เก็บไว้เติมตอนนำเข้า */
+const META_KEY='exam_prompt_meta';
+function loadMeta(){ try{ return JSON.parse(localStorage.getItem(META_KEY)||'[]'); }catch(e){ return []; } }
+function saveMeta(m){ try{ localStorage.setItem(META_KEY,JSON.stringify([m,...loadMeta().filter(x=>x.name!==m.name)].slice(0,20))); }catch(e){} }
+function dropMeta(name){ try{ localStorage.setItem(META_KEY,JSON.stringify(loadMeta().filter(x=>x.name!==name))); }catch(e){} }
+const safeName = t => String(t).replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,'_').slice(0,80);
+function fillImport(m){ $('#iCat').value=m.cat||''; $('#iTerm').value=m.term||''; $('#iCode').value=m.code||''; $('#iSubj').value=m.subj||''; $('#iSet').value=m.name||''; $('#iSet').dataset.auto=''; }
+
 /* ---------- CSV ---------- */
 function parseCSV(text){
   text=text.replace(/^﻿/,''); const rows=[]; let r=[], f='', q=false;
@@ -835,11 +870,13 @@ function renderBank(){
 }
 function fillFilters(){
   const t=$('#fTerm').value; const inT=BANK.filter(b=>!t||b.term===t);
+  fillSel($('#fCat'),uniq(inT.map(catOf)).sort((a,b)=>catRank(a)-catRank(b)),'ทุกประเภท');
   fillSel($('#fCode'),uniq(inT.map(b=>b.code)).sort(),'ทุกรหัสวิชา');
   const c=$('#fCode').value; fillSel($('#fTopic'),uniq(inT.filter(b=>!c||b.code===c).map(b=>b.topic)).sort(),'ทุกหัวข้อ');
 }
 function filtered(){ const t=$('#fTerm').value,c=$('#fCode').value,tp=$('#fTopic').value,q=$('#fQ').value.trim().toLowerCase();
-  return BANK.filter(b=>(!t||b.term===t)&&(!c||b.code===c)&&(!tp||b.topic===tp)&&(!q||(b.q+' '+b.opts.join(' ')).toLowerCase().includes(q))); }
+  const ct=$('#fCat').value;
+  return BANK.filter(b=>(!ct||catOf(b)===ct)&&(!t||b.term===t)&&(!c||b.code===c)&&(!tp||b.topic===tp)&&(!q||(b.q+' '+b.opts.join(' ')).toLowerCase().includes(q))); }
 function drawBankTable(){
   const L=filtered(); $('#fCount').textContent=`แสดง ${L.length} ข้อ · เลือกไว้ ${SEL.size} ข้อ`;
   $('#bankEmpty').classList.toggle('hide',BANK.length>0);
@@ -856,7 +893,7 @@ function drawBankTable(){
     try{ await deleteDoc(doc(db,'bank',b.dataset.del)); BANK=BANK.filter(x=>x.id!==b.dataset.del); SEL.delete(b.dataset.del); renderBank(); toast('ลบแล้ว'); }catch(e){ toast('ลบไม่สำเร็จ'); } });
 }
 ['#fTerm','#fCode'].forEach(s=>$(s).onchange=()=>{ fillFilters(); drawBankTable(); });
-$('#fTopic').onchange=drawBankTable; $('#fQ').oninput=drawBankTable;
+$('#fTopic').onchange=drawBankTable; $('#fCat').onchange=drawBankTable; $('#fQ').oninput=drawBankTable;
 $('#selAll').onchange=e=>{ filtered().forEach(b=>e.target.checked?SEL.add(b.id):SEL.delete(b.id)); drawBankTable(); };
 $('#bDelSel').onclick=async()=>{ if(!SEL.size) return toast('ยังไม่ได้เลือก'); if(!await confirmBox(`ลบข้อสอบที่เลือก ${SEL.size} ข้อ?`)) return;
   const ids=[...SEL]; for(let i=0;i<ids.length;i+=400){ const bt=writeBatch(db); ids.slice(i,i+400).forEach(id=>bt.delete(doc(db,'bank',id))); await bt.commit(); }
@@ -891,11 +928,11 @@ $('#qSave').onclick=async()=>{
 
 /* import */
 let IMP=[];
-$('#bImport').onclick=()=>{ $('#iTerm').value=$('#fTerm').value; $('#iCode').value=$('#fCode').value; $('#iSubj').value=subjName($('#fCode').value); $('#iSet').value=''; $('#iText').value=''; $('#iInfo').textContent=''; IMP=[]; openM('mImp'); };
+$('#bImport').onclick=()=>{ $('#iTerm').value=$('#fTerm').value; $('#iCode').value=$('#fCode').value; $('#iSubj').value=subjName($('#fCode').value); $('#iSet').value=''; $('#iCat').value=''; $('#iText').value=''; $('#iInfo').textContent=''; IMP=[]; const m=loadMeta()[0]; if(m) fillImport(m); openM('mImp'); };
 $('#iDrop').onclick=()=>$('#iFile').click();
 $('#iDrop').ondragover=e=>{ e.preventDefault(); };
 $('#iDrop').ondrop=async e=>{ e.preventDefault(); const f=e.dataTransfer.files[0]; if(f){ $('#iText').value=await f.text(); impParse(); } };
-$('#iFile').onchange=async e=>{ const f=e.target.files[0]; if(f){ if(!$('#iSet').value) $('#iSet').value=f.name.replace(/\.csv$/i,''); $('#iText').value=await f.text(); impParse(); } e.target.value=''; };
+$('#iFile').onchange=async e=>{ const f=e.target.files[0]; if(f){ const base=f.name.replace(/\.csv$/i,''), m=loadMeta().find(x=>safeName(x.name)===base.replace(/\s*\(\d+\)$/,'')); if(m) fillImport(m); else if(!$('#iSet').value) $('#iSet').value=base; $('#iText').value=await f.text(); impParse(); } e.target.value=''; };
 $('#iText').oninput=impParse; $('#iTopic').oninput=impParse;
 function impParse(){ let t=$('#iText').value; const m=t.match(/```(?:csv)?\s*([\s\S]*?)```/); if(m) t=m[1];
   const {items,errors}=csvToItems(t,$('#iTopic').value.trim()); IMP=items;
@@ -903,14 +940,14 @@ function impParse(){ let t=$('#iText').value; const m=t.match(/```(?:csv)?\s*([\
     +(items.length?` · หัวข้อ: ${esc(uniq(items.map(i=>i.topic)).join(', '))}`:''); }
 $('#iSave').onclick=async()=>{
   const term=$('#iTerm').value.trim(), code=$('#iCode').value.trim().replace(/\s/g,''), subj=$('#iSubj').value.trim();
-  const set=$('#iSet').value.trim();
-  if(!term||!code||!set) return toast('กรอกภาคเรียน รหัสวิชา และชื่อชุดข้อสอบ'); if(!IMP.length) return toast('ยังไม่มีข้อสอบที่นำเข้าได้');
+  const set=$('#iSet').value.trim(), cat=$('#iCat').value;
+  if(!term||!code||!set) return toast('กรอกภาคเรียน รหัสวิชา และชื่อชุดข้อสอบ'); if(!cat) return toast('เลือกประเภทแบบทดสอบ'); if(!IMP.length) return toast('ยังไม่มีข้อสอบที่นำเข้าได้');
   const btn=$('#iSave'); btn.disabled=true; btn.textContent='กำลังนำเข้า...';
   try{ const now=Date.now(); const added=[];
     for(let i=0;i<IMP.length;i+=400){ const bt=writeBatch(db);
-      IMP.slice(i,i+400).forEach((it,k)=>{ const r=doc(collection(db,'bank')); const d={...it,term,code,subj,set,ts:now+i+k}; bt.set(r,d); added.push({id:r.id,...d}); });
+      IMP.slice(i,i+400).forEach((it,k)=>{ const r=doc(collection(db,'bank')); const d={...it,term,code,subj,set,cat,ts:now+i+k}; bt.set(r,d); added.push({id:r.id,...d}); });
       await bt.commit(); }
-    BANK.push(...added); closeM('mImp'); $('#fTerm').value=term; renderBank(); toast(`นำเข้า ${added.length} ข้อแล้ว ✅`);
+    BANK.push(...added); dropMeta(set); closeM('mImp'); $('#fTerm').value=term; renderBank(); toast(`นำเข้า ${added.length} ข้อแล้ว ✅`);
   }catch(e){ console.error(e); toast('นำเข้าไม่สำเร็จ: '+e.code); }
   btn.disabled=false; btn.textContent='💾 นำเข้าคลัง';
 };
@@ -924,16 +961,16 @@ $('#bTpl').onclick=()=>download('template-คลังข้อสอบ.csv',[C
 /* ===== imported sets: edit / delete ===== */
 const bSetKey = b => b.term+'|'+b.code+'|'+(b.set||'');
 let SET_EDIT=null;
-function setGroups(){ const g={}; BANK.forEach(b=>{ const k=bSetKey(b); (g[k]=g[k]||{k,term:b.term,code:b.code,subj:b.subj||'',set:b.set||'',n:0}).n++; if(!g[k].subj&&b.subj) g[k].subj=b.subj; });
-  return Object.values(g).sort((a,b)=>termSort(a.term,b.term)||a.code.localeCompare(b.code)||a.set.localeCompare(b.set,'th')); }
+function setGroups(){ const g={}; BANK.forEach(b=>{ const k=bSetKey(b); (g[k]=g[k]||{k,term:b.term,code:b.code,subj:b.subj||'',set:b.set||'',cat:catOf(b),n:0}).n++; if(!g[k].subj&&b.subj) g[k].subj=b.subj; });
+  return Object.values(g).sort((a,b)=>catRank(a.cat)-catRank(b.cat)||termSort(a.term,b.term)||a.code.localeCompare(b.code)||a.set.localeCompare(b.set,'th')); }
 function renderSets(){
   const G=setGroups();
-  $('#setBody').innerHTML=G.length?G.map((g,i)=>`<tr><td><b>${esc(g.set||'ข้อสอบที่เพิ่มเอง/ไม่ระบุชุด')}</b></td><td>${esc(g.term)}</td><td>${esc(g.code)} <span class="muted">${esc(g.subj)}</span></td><td>${g.n} ข้อ</td>
+  $('#setBody').innerHTML=G.length?G.map((g,i)=>`${!i||G[i-1].cat!==g.cat?`<tr><td colspan="5" style="background:var(--orL);font-weight:600">📁 ${esc(catLabel(g.cat))}</td></tr>`:''}<tr><td><b>${esc(g.set||'ข้อสอบที่เพิ่มเอง/ไม่ระบุชุด')}</b></td><td>${esc(g.term)}</td><td>${esc(g.code)} <span class="muted">${esc(g.subj)}</span></td><td>${g.n} ข้อ</td>
     <td style="white-space:nowrap"><button class="btn gho xs" data-sed="${i}">✏️ แก้ไข</button> <button class="btn dan xs" data-sdel="${i}">🗑 ลบชุด</button></td></tr>`).join('')
     :'<tr><td colspan="5" class="muted center">ยังไม่มีชุดข้อสอบ</td></tr>';
   $$('#setBody [data-sed]').forEach(b=>b.onclick=()=>{ const g=G[+b.dataset.sed]; SET_EDIT=g;
     $('#esInfo').textContent=`ชุดนี้มี ${g.n} ข้อ — การแก้ไขจะมีผลกับทุกข้อในชุด`;
-    $('#esSet').value=g.set; $('#esTerm').value=g.term; $('#esCode').value=g.code; $('#esSubj').value=g.subj; openM('mSet'); });
+    $('#esCat').value=CATS.includes(g.cat)?g.cat:''; $('#esSet').value=g.set; $('#esTerm').value=g.term; $('#esCode').value=g.code; $('#esSubj').value=g.subj; openM('mSet'); });
   $$('#setBody [data-sdel]').forEach(b=>b.onclick=async()=>{ const g=G[+b.dataset.sdel];
     if(!await confirmBox(`ลบชุด "${g.set||'ไม่ระบุชุด'}" (${g.code} ภาค ${g.term}) ทั้งหมด ${g.n} ข้อ?\nลบแล้วกู้คืนไม่ได้ (แนะนำให้สำรอง JSON ก่อน)`)) return;
     const ids=BANK.filter(x=>bSetKey(x)===g.k).map(x=>x.id);
@@ -942,7 +979,7 @@ function renderSets(){
     }catch(e){ console.error(e); toast('ลบไม่สำเร็จ: '+e.code); } });
 }
 $('#esSave').onclick=async()=>{ const g=SET_EDIT; if(!g) return;
-  const d={ set:$('#esSet').value.trim(), term:$('#esTerm').value.trim(), code:$('#esCode').value.trim().replace(/\s/g,''), subj:$('#esSubj').value.trim() };
+  const d={ cat:$('#esCat').value, set:$('#esSet').value.trim(), term:$('#esTerm').value.trim(), code:$('#esCode').value.trim().replace(/\s/g,''), subj:$('#esSubj').value.trim() };
   if(!d.set||!d.term||!d.code) return toast('กรอกชื่อชุด ภาคเรียน และรหัสวิชา');
   const L=BANK.filter(x=>bSetKey(x)===g.k); const btn=$('#esSave'); btn.disabled=true; btn.textContent='กำลังบันทึก...';
   try{ for(let i=0;i<L.length;i+=400){ const bt=writeBatch(db); L.slice(i,i+400).forEach(x=>bt.update(doc(db,'bank',x.id),d)); await bt.commit(); }
@@ -952,8 +989,8 @@ $('#esSave').onclick=async()=>{ const g=SET_EDIT; if(!g) return;
 
 /* ===== export all as .xlsx ===== */
 $('#bXlsx').onclick=()=>{ if(!window.XLSX) return toast('โหลดไลบรารี Excel ไม่สำเร็จ'); if(!BANK.length) return toast('ไม่มีข้อมูล');
-  const head=['ภาคเรียน','รหัสวิชา','ชื่อวิชา','ชุดข้อสอบ',...CSV_HEAD];
-  const rows=BANK.map(b=>[b.term,b.code,b.subj||'',b.set||'',b.type,b.q,b.opts[0]||'',b.opts[1]||'',b.opts[2]||'',b.opts[3]||'',b.ans+1,b.exp||'',b.topic||'',b.lv||'']);
+  const head=['ภาคเรียน','รหัสวิชา','ชื่อวิชา','ชุดข้อสอบ',...CSV_HEAD,'ประเภทแบบทดสอบ'];
+  const rows=BANK.map(b=>[b.term,b.code,b.subj||'',b.set||'',b.type,b.q,b.opts[0]||'',b.opts[1]||'',b.opts[2]||'',b.opts[3]||'',b.ans+1,b.exp||'',b.topic||'',b.lv||'',catLabel(catOf(b))]);
   const wb=XLSX.utils.book_new(); const ws=XLSX.utils.aoa_to_sheet([head,...rows]);
   ws['!cols']=[10,10,18,22,6,50,22,22,22,22,6,40,16,10].map(w=>({wch:w})); ws['!autofilter']={ref:ws['!ref']};
   XLSX.utils.book_append_sheet(wb,ws,'ข้อสอบทั้งหมด');
@@ -985,16 +1022,18 @@ $('#rFile').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if
   }catch(err){ console.error(err); toast('นำเข้าไม่สำเร็จ: '+err.code); } };
 
 /* master prompt */
-$('#bPrompt').onclick=()=>{ if(!$('#pSubj').value&&$('#fCode').value) $('#pSubj').value=$('#fCode').value+' '+subjName($('#fCode').value); openM('mPr'); };
+$('#bPrompt').onclick=()=>{ if(!$('#pSubj').value&&$('#fCode').value) $('#pSubj').value=$('#fCode').value+' '+subjName($('#fCode').value); if(!$('#pTerm').value) $('#pTerm').value=$('#fTerm').value||nowTerm(); pName(); openM('mPr'); };
 /* รับเนื้อหาที่ส่งมาจากระบบบันทึกการสอน (โดเมนเดียวกัน ใช้ localStorage) */
 function takeHandoff(){
   let h=null; try{ h=JSON.parse(localStorage.getItem('krunon_mp_handoff')||'null'); localStorage.removeItem('krunon_mp_handoff'); }catch(e){}
   if(!h||!h.topic||Date.now()-h.ts>36e5) return;
   $('#pTopic').value=h.topic; $('#pAud').value=h.aud||''; $('#pSubj').value=h.subj||''; $('#pRes').classList.add('hide');
-  openM('mPr'); toast('เติมเนื้อหาจากบันทึกการสอนแล้ว ✅');
+  if(!$('#pTerm').value) $('#pTerm').value=nowTerm(); pName(); openM('mPr'); toast('เติมเนื้อหาจากบันทึกการสอนแล้ว ✅');
 }
 function buildPrompt(){
   const topic=$('#pTopic').value.trim(), aud=$('#pAud').value.trim()||'นักเรียนระดับมัธยมศึกษา', subj=$('#pSubj').value.trim()||'ภาษาไทย';
+  const cat=$('#pCat').value, term=$('#pTerm').value.trim(), name=$('#pName').value.trim()||examName(cat,subj,term);
+  const file=safeName(name);
   const n=Math.max(1,parseInt($('#pCnt').value)||20), type=$('#pType').value, lv=$('#pLv').value;
   const nMc = type==='mc'?n: type==='tf'?0: Math.round(n*0.7), nTf=n-nMc;
   const mix = type==='mc'?`4 ตัวเลือก (mc) ทั้งหมด ${n} ข้อ`: type==='tf'?`ถูก/ผิด (tf) ทั้งหมด ${n} ข้อ`:`4 ตัวเลือก (mc) ${nMc} ข้อ และถูก/ผิด (tf) ${nTf} ข้อ คละกัน`;
@@ -1002,6 +1041,8 @@ function buildPrompt(){
 
 # ภารกิจ
 ออกข้อสอบวิชา ${subj} จำนวน ${n} ข้อ
+ชื่อแบบทดสอบ: ${name}
+ประเภทแบบทดสอบ: ${catLabel(cat)}${term?'\nภาคเรียนที่: '+term:''}
 เนื้อหา/ตัวชี้วัด: ${topic}
 กลุ่มเป้าหมาย: ${aud}
 ระดับพฤติกรรมการคิด: ${lv}
@@ -1016,8 +1057,9 @@ function buildPrompt(){
    ⚠️ สำคัญ (เฉพาะข้อวรรณคดี/วรรณกรรม): ให้ใส่ "หัวข้อ" เป็น "ชื่อวรรณคดีเรื่องนั้น" เท่านั้น เช่น นิราศภูเขาทอง, ขุนช้างขุนแผน ตอน ขุนช้างถวายฎีกา — ห้ามแตกย่อยตามประเด็น (เช่น ห้ามใช้ "คุณค่าด้านวรรณศิลป์", "ตัวละคร", "ฉันทลักษณ์") ทุกข้อของวรรณคดีเรื่องเดียวกันต้องใช้หัวข้อเดียวกัน ส่วนข้อที่ไม่ใช่วรรณคดีให้ตั้งหัวข้อตามปกติ
 6. ทุกข้อมีคำอธิบายเฉลย 1–2 บรรทัด อิงหลักภาษาจริง
 
-# รูปแบบผลลัพธ์ (นำเข้าระบบได้ทันที)
-ส่งเป็นไฟล์ CSV (UTF-8) ชื่อ ${subj.replace(/\s+/g,'_').slice(0,30)}.csv ถ้าสร้างไฟล์ไม่ได้ให้พิมพ์ทั้งหมดใน code block เดียว
+# รูปแบบผลลัพธ์ (ส่ง 2 ไฟล์)
+## ไฟล์ที่ 1: ข้อสอบ (นำเข้าระบบได้ทันที)
+ส่งเป็นไฟล์ CSV (UTF-8) ชื่อ ${file}.csv ถ้าสร้างไฟล์ไม่ได้ให้พิมพ์ทั้งหมดใน code block เดียว
 บรรทัดแรกต้องเป็นหัวตารางนี้เป๊ะ:
 ${CSV_HEAD.join(',')}
 
@@ -1029,14 +1071,24 @@ ${CSV_HEAD.join(',')}
 - ข้อความที่มีจุลภาค (,) หรือเครื่องหมายคำพูด ให้ครอบด้วย " " ตามมาตรฐาน CSV (คำพูดภายในใช้ "")
 - ห้ามใส่เลขข้อ ห้ามเพิ่มคอลัมน์ ห้ามบรรทัดว่าง ห้ามข้อความอื่นปนใน CSV
 
+## ไฟล์ที่ 2: แนวข้อสอบสำหรับแจ้งนักเรียน
+สร้างไฟล์ข้อความ (UTF-8) ชื่อ แนวข้อสอบ_${file}.txt ถ้าสร้างไฟล์ไม่ได้ให้พิมพ์ใน code block แยกจาก CSV
+- หัวเรื่อง: ${name}${term?' (ภาคเรียนที่ '+term+')':''} จำนวน ${n} ข้อ
+- ไล่ทีละหัวข้อ ใช้ชื่อหัวข้อตรงกับคอลัมน์ "หัวข้อ" ใน CSV บอกจำนวนข้อ และคำอธิบายสั้น ๆ 1–2 ประโยค ขยายจากหัวข้อว่าจะวัดความรู้หรือทักษะด้านใด ควรทบทวนอะไร
+- ห้ามเผยเนื้อหาสำคัญของข้อสอบ: ห้ามมีคำถาม ตัวเลือก เฉลย ตัวอย่างคำ ข้อความ หรือบทประพันธ์ที่ใช้ในข้อสอบ และห้ามสรุปหลักการจนตอบข้อสอบได้
+- ใช้ภาษาที่นักเรียนเข้าใจง่าย ปิดท้ายด้วยคำแนะนำการเตรียมตัวสั้น ๆ
+
 # ตรวจสอบก่อนส่ง
+- [ ] ไฟล์แนวข้อสอบไม่เผยคำถาม ตัวเลือก หรือเฉลย
 - [ ] ครบ ${n} ข้อ สัดส่วนถูกต้อง
 - [ ] เฉลยตรงตำแหน่งตัวเลือก และถูกต้องตามหลักวิชา
 - [ ] หัวตาราง 10 คอลัมน์ตรงตามกำหนด ทุกข้อมีหัวข้อ (ข้อวรรณคดีใช้ชื่อวรรณคดีเป็นหัวข้อ ไม่แตกย่อยตามประเด็น)
 
 หลัง CSV ให้แสดงรายการแหล่งอ้างอิง (URL) ที่ใช้จริงแยกไว้ด้านล่าง`;
 }
-$('#pGen').onclick=()=>{ if(!$('#pTopic').value.trim()) return toast('กรอกเนื้อหา/หัวข้อก่อน'); const t=buildPrompt(); $('#pOut').value=t; $('#pLen').textContent=t.length.toLocaleString()+' ตัวอักษร'; $('#pRes').classList.remove('hide'); };
+$('#pGen').onclick=()=>{ if(!$('#pTopic').value.trim()) return toast('กรอกเนื้อหา/หัวข้อก่อน'); if(!$('#pCat').value) return toast('เลือกประเภทแบบทดสอบก่อน'); const t=buildPrompt(); $('#pOut').value=t;
+  const sj=$('#pSubj').value.trim(), m=sj.match(/^([ก-ฮ]{1,2}\d{5})\s*([^,]*)/);
+  saveMeta({cat:$('#pCat').value,term:$('#pTerm').value.trim(),code:m?m[1]:'',subj:m?m[2].trim():sj,name:$('#pName').value.trim()||examName($('#pCat').value,sj,$('#pTerm').value.trim())}); $('#pLen').textContent=t.length.toLocaleString()+' ตัวอักษร'; $('#pRes').classList.remove('hide'); };
 $('#pCopy').onclick=()=>copyText($('#pOut').value);
 $('#pDl').onclick=()=>download('master-prompt.txt',$('#pOut').value);
 
@@ -1073,10 +1125,12 @@ function renderBuild(){
   $('#xSelBox').classList.toggle('hide',!FROM_SEL); $('#xSetWrap').classList.toggle('hide',FROM_SEL); $('#xSelN').textContent=SEL.size;
   const groups={}; BANK.forEach(b=>{ const k=setKey(b); (groups[k]=groups[k]||{b,n:0,tp:new Set()}).n++; groups[k].tp.add(b.topic); });
   const keys=Object.keys(groups).sort((a,b)=>termSort(groups[a].b.term,groups[b].b.term)||a.localeCompare(b,'th'));
+  keys.sort((a,b)=>catRank(catOf(groups[a].b))-catRank(catOf(groups[b].b)));
   [...XS].forEach(k=>{ if(!groups[k]) XS.delete(k); });
-  $('#xSets').innerHTML=keys.map(k=>{ const g=groups[k]; return `<div class="tnode ${XS.has(k)?'on':''}" data-k="${esc(k)}" style="min-width:220px">${XS.has(k)?'☑':'☐'} <b>${esc(setLabel(g.b))}</b><br><span class="muted sm">${esc(g.b.code)} ${esc(g.b.subj||'')} · ภาค ${esc(g.b.term)} · ${g.n} ข้อ · ${g.tp.size} หัวข้อ</span></div>`; }).join('')||'<span class="muted sm">ยังไม่มีชุดข้อสอบ — นำเข้าที่แท็บคลังข้อสอบก่อน</span>';
+  $('#xSets').innerHTML=keys.map(k=>{ const g=groups[k]; return `<div class="tnode ${XS.has(k)?'on':''}" data-k="${esc(k)}" style="min-width:220px">${XS.has(k)?'☑':'☐'} <b>${esc(setLabel(g.b))}</b><br><span class="badge">${esc(catLabel(catOf(g.b)))}</span><br><span class="muted sm">${esc(g.b.code)} ${esc(g.b.subj||'')} · ภาค ${esc(g.b.term)} · ${g.n} ข้อ · ${g.tp.size} หัวข้อ</span></div>`; }).join('')||'<span class="muted sm">ยังไม่มีชุดข้อสอบ — นำเข้าที่แท็บคลังข้อสอบก่อน</span>';
   $$('#xSets .tnode').forEach(n=>n.onclick=()=>{ const k=n.dataset.k; XS.has(k)?XS.delete(k):XS.add(k); PREV=null;
-    if(XS.size===1){ const g=groups[[...XS][0]].b; $('#xTitle').value=$('#xTitle').value||setLabel(g); $('#xSubj').value=g.code+' '+(g.subj||''); $('#xTerm').value=g.term; }
+    if(XS.size===1){ const g=groups[[...XS][0]].b; $('#xSubj').value=g.code+' '+(g.subj||''); $('#xTerm').value=g.term; if(CATS.includes(catOf(g))) $('#xCat').value=catOf(g);
+      if(!$('#xTitle').value||$('#xTitle').value===$('#xTitle').dataset.auto) $('#xTitle').value=$('#xTitle').dataset.auto=g.set||examName($('#xCat').value,$('#xSubj').value.trim(),g.term); }
     renderBuild(); });
   const rand=$('#xRandOn').checked; $('#xRandBox').classList.toggle('hide',!rand);
   const pool=buildPool(); $('#xPool').value=pool.length+' ข้อ';
@@ -1100,10 +1154,11 @@ $('#xPreview').onclick=()=>{ PREV=drawQuestions(); if(!PREV.length) return toast
 $('#xCreate').onclick=async()=>{
   const qs=PREV&&PREV.length?PREV:drawQuestions(); if(!qs.length) return toast('ยังไม่มีข้อสอบในชุด');
   const title=$('#xTitle').value.trim(); if(!title) return toast('ตั้งชื่อชุดข้อสอบก่อน');
+  const cat=$('#xCat').value; if(!cat) return toast('เลือกประเภทแบบทดสอบก่อน');
   const btn=$('#xCreate'); btn.disabled=true;
   try{
     const ref=doc(collection(db,'exams'));
-    const pub={ title, term:$('#xTerm').value.trim(), subj:$('#xSubj').value.trim(), n:qs.length, timeMin:Math.max(0,parseInt($('#xTime').value)||0),
+    const pub={ title, cat, term:$('#xTerm').value.trim(), subj:$('#xSubj').value.trim(), n:qs.length, timeMin:Math.max(0,parseInt($('#xTime').value)||0),
       maxSw:Math.max(0,parseInt($('#xSw').value)||0), shufQ:$('#xShufQ').checked, shufO:$('#xShufO').checked, showScore:$('#xShow').checked, consent:$('#xConsent').checked, sync:$('#xSync').checked, liveStart:null, liveEnd:null,
       note:$('#xNote').value.trim(), open:true, createdAt:serverTimestamp(), ts:Date.now(),
       qs:qs.map(b=>({t:b.type,q:b.q,o:b.opts,tp:b.topic,lv:b.lv||''})) };
@@ -1121,7 +1176,9 @@ $('#xCreate').onclick=async()=>{
 async function loadExams(){
   try{ const s=await getDocs(collection(db,'exams')); EXAMS=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0)); }catch(e){ toast('โหลดไม่สำเร็จ'); }
   $('#examEmpty').classList.toggle('hide',EXAMS.length>0);
-  $('#examList').innerHTML=EXAMS.map(x=>`<div class="card examc">
+  fillSel($('#eCat'),uniq(EXAMS.map(catOf)).sort((a,b)=>catRank(a)-catRank(b)),'ทุกประเภท');
+  const EL=EXAMS.filter(x=>!$('#eCat').value||catOf(x)===$('#eCat').value).sort((a,b)=>catRank(catOf(a))-catRank(catOf(b))||(b.ts||0)-(a.ts||0));
+  $('#examList').innerHTML=EL.map((x,i)=>`${!i||catOf(EL[i-1])!==catOf(x)?`<h3 style="margin:18px 4px 8px">📁 ${esc(catLabel(catOf(x)))} <span class="badge">${EL.filter(e=>catOf(e)===catOf(x)).length} ชุด</span></h3>`:''}<div class="card examc">
     <div class="row between"><div><h3 style="margin:0">${esc(x.title)}</h3>
       <p class="muted sm" style="margin:2px 0 0">${esc(x.subj)} · ภาคเรียน ${esc(x.term)} · ${x.n} ข้อ · ${x.timeMin?x.timeMin+' นาที':'ไม่จำกัดเวลา'} · สลับแท็บได้ ${x.maxSw} ครั้ง · ${fmtDate(x.createdAt)}</p></div>
       <div class="row">${x.sync?`<span class="badge wa">⏱ สอบพร้อมกัน${x.liveEnd?' · จบแล้ว':x.liveStart?' · กำลังสอบ':' · รอปล่อย'}</span>`:''}<span class="badge ${x.open?'ok':'no'}">${x.open?'● เปิดรับคำตอบ':'● ปิดแล้ว'}</span></div></div>
@@ -1146,7 +1203,7 @@ async function loadExams(){
   $$('[data-dl]').forEach(b=>b.onclick=async()=>{ const x=X(b.dataset.dl); if(!await confirmBox(`ลบ "${x.title}" และผลสอบทั้งหมด?`)) return;
     try{ const s=await getDocs(collection(db,'exams',x.id,'subs')); const bt=writeBatch(db); s.docs.forEach(d=>bt.delete(d.ref)); bt.delete(doc(db,'exams',x.id,'private','key')); bt.delete(doc(db,'exams',x.id)); await bt.commit(); toast('ลบแล้ว'); loadExams(); }catch(e){ toast('ลบไม่สำเร็จ'); } });
 }
-$('#eReload').onclick=loadExams;
+$('#eReload').onclick=loadExams; $('#eCat').onchange=loadExams;
 function showLink(id){ const u=baseUrl()+'?e='+id; $('#lkUrl').value=u; $('#lkQr').innerHTML='';
   try{ new QRCode($('#lkQr'),{text:u,width:200,height:200,colorDark:'#9a3412'}); }catch(e){}
   $('#lkLine').href='https://line.me/R/share?text='+encodeURIComponent('📝 ลิงก์ทำข้อสอบ\n'+u); openM('mLink'); }
