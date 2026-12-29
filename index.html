@@ -427,7 +427,8 @@ input[type=checkbox]{width:auto;accent-color:var(--or)}
       </div>
     </div>
     <div class="card"><div class="qnav" id="sxNav"></div>
-      <button class="btn pri lg" id="sxSubmit" style="margin-top:14px">📤 ส่งคำตอบ</button></div>
+      <p class="muted sm center" id="sxLeft" style="margin:14px 0 0"></p>
+      <button class="btn pri lg hide" id="sxSubmit" style="margin-top:14px">📤 ส่งคำตอบ</button></div>
   </div>
 
   <div id="sDone" class="hide">
@@ -1383,11 +1384,13 @@ function printHTML(title, body){
   <script>addEventListener('load',()=>document.fonts.ready.then(()=>setTimeout(()=>print(),400)))<\/script>
   <style>@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Sarabun,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   html,body{margin:0;padding:0}.pg{position:relative;width:210mm;height:295.5mm;overflow:hidden}.pg+.pg{break-before:page;page-break-before:always}.a{position:absolute}
+  /* ย่อ 90% และยกขึ้น: สี่เหลี่ยมมุมอยู่ห่างขอบ และยังครบเมื่อเครื่องสแกนตั้งเป็น Letter (สูง 279mm) */
+  .omr{position:absolute;left:0;top:0;width:210mm;height:297mm;transform-origin:105mm 148.5mm;transform:translateY(-5.5mm) scale(.9)}
   .f{position:absolute;width:12mm;height:12mm;background:#000}.bb{position:absolute;width:5mm;height:5mm;border:.35mm solid #222;border-radius:50%;transform:translate(-50%,-50%)}
   .t{position:absolute;transform:translate(-50%,-50%);font-size:9pt}.book{padding:15mm 18mm;font-size:14pt;line-height:1.5}.book .q{break-inside:avoid;margin-bottom:3mm}</style></head><body>${body}</body></html>`); w.document.close();
 }
 function sheetPage(ex){
-  const L=omrLayout(ex.qs.length); let h='<div class="pg">';
+  const L=omrLayout(ex.qs.length); let h='<div class="pg"><div class="omr">';
   OMR.fid.forEach(([x,y])=>h+=`<div class="f" style="left:${x-6}mm;top:${y-6}mm"></div>`);
   h+=`<img class="a" src="${LOGO}" style="left:22mm;top:21mm;width:13mm;height:13mm;object-fit:contain">
     <div class="a" style="left:38mm;top:20mm;font-size:17pt;font-weight:700;line-height:1.2">กระดาษคำตอบ</div>
@@ -1408,7 +1411,7 @@ function sheetPage(ex){
   L.q.forEach(q=>{ const tf=ex.qs[q.i].t==='tf';
     h+=`<div class="t" style="left:${q.x0+3}mm;top:${q.y}mm;font-weight:700;font-size:10pt">${q.i+1}</div>`;
     q.b.forEach(([x,y],j)=>{ if(!tf||j<2) h+=`<div class="bb" style="left:${x}mm;top:${y}mm"></div>`; }); });
-  return h+'</div>';
+  return h+'</div></div>';
 }
 $('#ppSheet').onclick=()=>{ const n=Math.max(1,Math.min(60,+$('#ppCopies').value||1)); const p=sheetPage(PP.ex); printHTML('กระดาษคำตอบ-'+PP.ex.title,p.repeat(n)); };
 /* ข้อสอบฉบับพิมพ์ (.docx) — TH SarabunPSK 16, หัวกระดาษ/เลขหน้า, ข้อ+ตัวเลือกไม่ขาดข้ามหน้า */
@@ -2192,6 +2195,8 @@ function renderQ(){
   $$('#sxOpts .opt').forEach(b=>b.onclick=()=>{ TK.ans[qi]=+b.dataset.o; saveProg(); renderQ(); if(k===EX.qs.length-1) setTimeout(showLast,250); });
   $('#sxPrev').disabled=k===0; $('#sxNext').disabled=k===EX.qs.length-1;
   const done=Object.keys(TK.ans).length; $('#sxBar').style.width=pct(done,EX.qs.length)+'%';
+  const rest=EX.qs.length-done; $('#sxSubmit').classList.toggle('hide',rest>0); $('#sxLeft').classList.toggle('hide',rest<=0);
+  $('#sxLeft').textContent=`เหลืออีก ${rest} ข้อ — ตอบครบทุกข้อแล้วปุ่มส่งคำตอบจะขึ้น`;
   $('#sxNav').innerHTML=TK.order.map((qi2,j)=>`<button class="${TK.ans[qi2]!==undefined?'ans':''} ${j===k?'cur':''}" data-j="${j}">${j+1}</button>`).join('');
   $$('#sxNav button').forEach(b=>b.onclick=()=>{ TK.idx=+b.dataset.j; renderQ(); });
 }
@@ -2224,13 +2229,14 @@ function showLast(){
   const left=TK.order.map((qi,j)=>TK.ans[qi]===undefined?j+1:0).filter(Boolean);
   $('#lsIcon').textContent=left.length?'📝':'🎉';
   $('#lsTitle').textContent=left.length?'ถึงข้อสุดท้ายแล้ว':'ทำข้อสอบครบทุกข้อแล้ว';
-  $('#lsMsg').innerHTML=left.length?`ยังไม่ได้ตอบ <b style="color:var(--no)">${left.length}</b> ข้อ (ข้อ ${left.slice(0,15).join(', ')}${left.length>15?' …':''})<br>ตรวจทานก่อนส่ง หรือส่งคำตอบได้เลย`:`ตอบครบ ${EX.qs.length} ข้อ ตรวจทานอีกครั้งหรือกดส่งคำตอบได้เลย`;
+  $('#lsMsg').innerHTML=left.length?`ยังไม่ได้ตอบ <b style="color:var(--no)">${left.length}</b> ข้อ (ข้อ ${left.slice(0,15).join(', ')}${left.length>15?' …':''})<br>ต้องตอบให้ครบทุกข้อก่อนจึงจะส่งได้`:`ตอบครบ ${EX.qs.length} ข้อ ตรวจทานอีกครั้งหรือกดส่งคำตอบได้เลย`;
+  $('#lsSend').classList.toggle('hide',left.length>0); $('#lsBack').textContent=left.length?'↩ กลับไปทำข้อที่ยังไม่ตอบ':'🔍 ย้อนกลับไปตรวจทาน';
   openM('mLast');
 }
 $('#lsBack').onclick=()=>{ closeM('mLast'); const left=TK.order.findIndex(qi=>TK.ans[qi]===undefined); if(left>=0){ TK.idx=left; renderQ(); } };
 $('#lsSend').onclick=()=>{ closeM('mLast'); submit(false); };
-$('#sxSubmit').onclick=async()=>{ const left=EX.qs.length-Object.keys(TK.ans).length;
-  if(!await confirmBox(left?`ยังไม่ได้ตอบ ${left} ข้อ ยืนยันส่งคำตอบ?`:'ยืนยันส่งคำตอบ?')) return; submit(false); };
+$('#sxSubmit').onclick=async()=>{ if(Object.keys(TK.ans).length<EX.qs.length) return toast('ยังตอบไม่ครบทุกข้อ');
+  if(!await confirmBox('ยืนยันส่งคำตอบ?')) return; submit(false); };
 let submitting=false;
 async function submit(auto, reason){
   if(submitting) return; submitting=true; cheatOn=false; clearInterval(TIMER); clearInterval(MON); $('#monStat').innerHTML=''; closeM('mWarn');
