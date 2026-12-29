@@ -356,7 +356,7 @@ input[type=checkbox]{width:auto;accent-color:var(--or)}
     </div>
     <div class="card"><h3>ข้อที่นักเรียนตอบผิดมากที่สุด</h3><div id="aHard"></div></div>
     <div class="card">
-      <div class="row between"><h3 style="margin:0">รายชื่อผู้เข้าสอบ</h3><input id="aSearch" placeholder="ค้นหาชื่อ/ห้อง" style="max-width:240px"></div>
+      <div class="row between"><div class="row"><h3 style="margin:0">รายชื่อผู้เข้าสอบ</h3><button class="btn gho xs" id="aRe" title="โหลดผลล่าสุด">↻ รีเฟรช</button></div><input id="aSearch" placeholder="ค้นหาชื่อ/ห้อง" style="max-width:240px"></div>
       <div class="tscroll" style="margin-top:10px"><table class="tbl"><thead><tr><th>#</th><th>ชื่อ-สกุล</th><th>ชั้น/เลขที่</th><th>คะแนน</th><th>สลับแท็บ</th><th>สถานะ</th><th></th></tr></thead><tbody id="aBody"></tbody></table></div>
     </div>
   </div>
@@ -748,7 +748,11 @@ const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.flo
 const uniq = a => [...new Set(a)];
 const pct = (a,b) => b ? Math.round(a*1000/b)/10 : 0;
 const thNum = ['ก','ข','ค','ง'];
-function showView(id){ ['vLoad','vLogin','vBank','vBuild','vExams','vAna','vSet','vStu'].forEach(v=>$('#'+v).classList.toggle('hide',v!==id));
+/* จำหน้าที่เปิดอยู่ไว้ในแท็บนี้ เพื่อกลับมาที่เดิมตอนรีเฟรช */
+const navGet = k => { try{ return sessionStorage.getItem('tb_'+k)||''; }catch(e){ return ''; } };
+const navSet = (k,v) => { try{ sessionStorage.setItem('tb_'+k,v); }catch(e){} };
+const TVIEWS=['vBank','vBuild','vExams','vAna','vSet'];
+function showView(id){ if(TVIEWS.includes(id)) navSet('view',id); ['vLoad','vLogin','vBank','vBuild','vExams','vAna','vSet','vStu'].forEach(v=>$('#'+v).classList.toggle('hide',v!==id));
   $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===id)); window.scrollTo({top:0}); }
 function textModal(title, text){ $('#mtGd').classList.add('hide'); $('#mtTitle').textContent=title; $('#mtText').value=text;
   $('#mtLine').href='https://line.me/R/share?text='+encodeURIComponent(text); openM('mTxt'); }
@@ -867,7 +871,10 @@ let BANK=[], EXAMS=[], SEL=new Set();
 async function enterTeacher(){
   $('#nav').classList.remove('hide');
   $$('#nav button').forEach(b=>b.onclick=()=>{ showView(b.dataset.v); if(b.dataset.v==='vBuild') renderBuild(); if(b.dataset.v==='vExams') loadExams(); if(b.dataset.v==='vAna') anaInit(); if(b.dataset.v==='vSet') xpInit(); });
-  showView('vBank'); await loadBank(); takeHandoff();
+  const v=TVIEWS.includes(navGet('view'))?navGet('view'):'vBank', last=navGet('exam');
+  showView(v); await loadBank(); takeHandoff();
+  if(navGet('view')!==v) return; // ครูกดไปแท็บอื่นระหว่างโหลดแล้ว
+  if(v==='vBuild') renderBuild(); if(v==='vExams') loadExams(); if(v==='vAna') anaInit(last); if(v==='vSet') xpInit();
 }
 async function loadBank(){
   try{ const s=await getDocs(collection(db,'bank')); BANK=s.docs.map(d=>({id:d.id,...d.data()})); }
@@ -1669,7 +1676,7 @@ async function anaInit(pick){
 }
 $('#aExam').onchange=anaLoad; $('#aLoad').onclick=anaLoad; $('#aSearch').oninput=anaTable;
 async function anaLoad(){
-  const id=$('#aExam').value; if(!id){ $('#aClass').classList.add('hide'); return; }
+  const id=$('#aExam').value; navSet('exam',id); if(!id){ $('#aClass').classList.add('hide'); return; }
   const ex=EXAMS.find(x=>x.id===id);
   try{ const [k,s]=await Promise.all([getDoc(doc(db,'exams',id,'private','key')),getDocs(collection(db,'exams',id,'subs'))]);
     AN={ex,key:k.data(),subs:s.docs.map(d=>({id:d.id,...d.data()}))}; }catch(e){ return toast('โหลดผลไม่สำเร็จ'); }
@@ -1688,8 +1695,10 @@ async function anaLoad(){
   $('#aTopicCls').innerHTML=Object.entries(tp).map(([k,v])=>{const p=pct(v.c,v.n);return `<div class="bar"><div class="t"><span>${esc(k)}</span><b>${p}%</b></div><div class="b"><i style="width:${p}%;background:${barColor(p)}"></i></div></div>`}).join('')||'<span class="muted">ยังไม่มีผู้ส่ง</span>';
   const qc=ex.qs.map((q,i)=>({i,q,w:done.filter(r=>!r.g.per[i].ok).length})).sort((a,b)=>b.w-a.w).slice(0,5);
   $('#aHard').innerHTML=done.length?qc.map(x=>`<div class="wrongq"><b>ข้อ ${x.i+1}</b> ${esc(x.q.q)} <span class="badge no">ผิด ${x.w}/${done.length} คน</span> <span class="badge">${esc(x.q.tp)}</span><br><span class="muted sm">เฉลย: ${esc(x.q.o[AN.key.key[x.i]])}</span></div>`).join(''):'<span class="muted">ยังไม่มีผู้ส่ง</span>';
-  anaTable();
+  anaTable(); return true;
 }
+$('#aRe').onclick=async()=>{ const b=$('#aRe'); if(!AN.ex) return; b.disabled=true; b.textContent='⏳ กำลังโหลด';
+  $('#aExam').value=AN.ex.id; if(await anaLoad()) toast('อัปเดตผลแล้ว ✅'); b.disabled=false; b.textContent='↻ รีเฟรช'; };
 let DUPK=new Set();
 function anaTable(){
   const q=$('#aSearch').value.trim(); const cnt={}; AN.rows.forEach(r=>{ const k=String(r.s.cls).trim()+'|'+String(r.s.no).trim(); cnt[k]=(cnt[k]||0)+1; }); DUPK=new Set(Object.keys(cnt).filter(k=>cnt[k]>1));
